@@ -1,0 +1,12 @@
+MLX 0.32.2 NumPy 2.5.5 Apple M4 Max seed 1743
+fused.py SHA256 1c29fb7afb495310901a6b71bcc883cf34140dc944fda61c4b402be20a342bbe
+144/144 exact asymmetric one-hot tap pairs passed bit-value equality on 2x19x17.
+152 nonlinear cases, 315040 outputs, 106775 unequal native/Metal float32 values.
+max absolute errors {'native_numpy': 1.4753163375402778e-06, 'metal_numpy': 1.7090500739058712e-06, 'metal_native': 4.76837158203125e-07}
+atol=2e-05, rtol=2e-05, alpha and beta in [0.25,3] before log representation
+4 small model conversions cover AMPBlock1/2 and Snake/SnakeBeta. Max native difference 6.705522537231445e-08
+Rejected rank, channels, dtype, empty dimension, up kernel, down ratio and padding mismatches.
+alpha=1, beta=0.5 diagnostic max abs native/Metal 2.3841858e-07, native/float64 4.8633262e-07, Metal/float64 4.8633262e-07
+alpha=100, beta=0.5 diagnostic max abs native/Metal 2.3841858e-07, native/float64 2.2877631e-05, Metal/float64 2.2877631e-05
+alpha=10000, beta=0.5 diagnostic max abs native/Metal 2.3841858e-07, native/float64 0.0016937717, Metal/float64 0.0016938238
+All mandatory checks passed.

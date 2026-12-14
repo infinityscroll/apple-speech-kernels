@@ -1,0 +1,723 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "recorded_at_utc": "2026-12-13T16:06:21.923714+00:00",
+    "machine": {
+      "system": "Darwin",
+      "release": "25.6.0",
+      "macos": "26.7.1",
+      "architecture": "arm64",
+      "processor": "arm",
+      "chip": "Apple M4 Max",
+      "memory_bytes": "68719476736"
+    },
+    "python": "3.12.9 (main, Feb 12 2025, 15:09:19) [Clang 19.1.6 ]",
+    "packages": {
+      "mlx": "0.32.5",
+      "mlx-metal": "0.32.5",
+      "numpy": "2.5.5",
+      "huggingface-hub": "2.7.0"
+    },
+    "device": "Device(gpu, 0)",
+    "benchmark_git_commit": "bd04a1d927dd2f4c8f57856c6f320abd65371fbf",
+    "benchmark_git_dirty": true,
+    "imported_sources": {
+      "drifting_tts": {
+        "path": "pinned/drifting_tts/__init__.py",
+        "sha256": "7df0c50aa0a0af5c68284a190c87a2c55759a236413c5fda67c25fe25f0ad660"
+      },
+      "drifting_tts.mlx": {
+        "path": "pinned/drifting_tts/mlx/__init__.py",
+        "sha256": "8a76472962c2055de8d0f46d93495e13efcabcabe6988cde5336ef72cc3d4d89"
+      },
+      "drifting_tts.mlx.bigvgan": {
+        "path": "pinned/drifting_tts/mlx/bigvgan.py",
+        "sha256": "c1cd197fef4fea03777c30795050ac2dff1e8fc55b6338596b6df73f146cc702"
+      },
+      "drifting_tts.mlx.model": {
+        "path": "pinned/drifting_tts/mlx/model.py",
+        "sha256": "1e99a3f9802aebd31ecdab8b862c2d8a916d2c4e825df03082667b3c3e8ea6b9"
+      },
+      "drifting_tts.mlx.synthesize": {
+        "path": "pinned/drifting_tts/mlx/synthesize.py",
+        "sha256": "9b2d317d53c91245783eac8bb6bb15504cbb4cccf4eefccb458aade7098bc736"
+      },
+      "drifting_tts.mlx.vocoder": {
+        "path": "pinned/drifting_tts/mlx/vocoder.py",
+        "sha256": "77d62c1a46b2ba1e43667a77acdc0d27069d03debb683b5c5519eda304fe0f02"
+      },
+      "drifting_tts.mlx.vocos": {
+        "path": "pinned/drifting_tts/mlx/vocos.py",
+        "sha256": "ba4944a3e36173b5bfea5c44f4047f4151edaba5fd1d55201e7e9c8677d18978"
+      },
+      "drifting_tts.text": {
+        "path": "pinned/drifting_tts/text.py",
+        "sha256": "2dc19932299d2bf154f75df3b0b7c873e2ba9c1fde57bf762e70d051bca03421"
+      }
+    },
+    "model_path": "weights",
+    "config_sha256": "e3a4e05e8354770e45282a26aab84bd7421b7313214498ba71cee7a3935f2cb4",
+    "model_files": {
+      "bigvgan_base_ft.safetensors": {
+        "bytes": 56090045
+      },
+      "model.safetensors": {
+        "bytes": 270789403
+      },
+      "vocoder.safetensors": {
+        "bytes": 224982354
+      },
+      "vocos_ft.safetensors": {
+        "bytes": 54134776
+      }
+    }
+  },
+  "settings": {
+    "mode": "stream",
+    "compile": false,
+    "compile_supported": true,
+    "dtype": "float32",
+    "vocoder": "bigvgan-base-ft",
+    "quantize": null,
+    "fused_activations": true,
+    "prefetch": true,
+    "cache_limit_bytes": 268435456,
+    "previous_cache_limit_bytes": 65283502899,
+    "chunk_frames": 512,
+    "first_chunk_frames": 24,
+    "runs": 10,
+    "warmup_per_input": 2,
+    "seed": 0,
+    "sample_rate": 24000,
+    "repo": null,
+    "revision_requested": null,
+    "speaker": null,
+    "cfg_scale": 2.0,
+    "temperature": null,
+    "length_scale": 1.0,
+    "pause": 0.15
+  },
+  "methodology": {
+    "ttfa": "request to first nonempty nonsilence float32 PCM on host",
+    "buffered_ttfa": "request to entire waveform returned by public __call__",
+    "cold": "first inference in this process after materialized weight loading",
+    "load": "constructor plus evaluation of all model and vocoder weights",
+    "total": "consume all chunks including pauses, then synchronize; excludes playback",
+    "stream_chunks": "small first chunk, then 128/256/... frames up to chunk_frames",
+    "playback_deficit": "maximum chunk arrival delay beyond PCM delivered since first audio",
+    "memory": "MLX allocator bytes; peak reset before loading and each inference",
+    "warmup": "each input separately, after its first-input run",
+    "percentiles": "NumPy linear interpolation of raw measured runs"
+  },
+  "resolve_or_download_seconds": 4.998873919248581e-07,
+  "load_seconds": 0.0660635830136016,
+  "load_memory_bytes": {
+    "active": 342960844,
+    "cache": 12587476,
+    "peak": 342960844
+  },
+  "rows": {
+    "short sentence": {
+      "text": "Merhaba, nasılsınız?",
+      "first_input_run": {
+        "seed": 0,
+        "ttfa_ms": 64.7451669210568,
+        "total_ms": 78.20404192898422,
+        "first_audio_s": 0.256,
+        "audio_s": 1.312,
+        "samples": 31488,
+        "chunks": 2,
+        "rtf": 0.05960673927514041,
+        "playback_deficit_ms": 0.0,
+        "memory_bytes": {
+          "active": 342960860,
+          "cache": 270657040,
+          "peak": 947776332
+        }
+      },
+      "summary": {
+        "ttfa_ms_p50": 68.15285451011732,
+        "ttfa_ms_p95": 82.46964999707414,
+        "total_ms_p50": 84.94337502634153,
+        "total_ms_p95": 100.54602313321082,
+        "rtf_p50": 0.06474342608715056,
+        "rtf_p95": 0.07663568836372776,
+        "playback_deficit_ms_p50": 0.0,
+        "playback_deficit_ms_p95": 0.0,
+        "first_audio_s_mean": 0.25600000000000006,
+        "audio_s_mean": 1.3119999999999998,
+        "chunks_mean": 2.0,
+        "peak_memory_bytes_max": 977185620
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "ttfa_ms": 62.359041068702936,
+          "total_ms": 69.19541605748236,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.05274040858039814,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 271853940,
+            "peak": 977054548
+          }
+        },
+        {
+          "seed": 1,
+          "ttfa_ms": 49.15770806837827,
+          "total_ms": 56.65591696742922,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.04318286354224788,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 271659124,
+            "peak": 977070932
+          }
+        },
+        {
+          "seed": 2,
+          "ttfa_ms": 48.66595892235637,
+          "total_ms": 72.52708391752094,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.0552797895712812,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 271845000,
+            "peak": 977054548
+          }
+        },
+        {
+          "seed": 3,
+          "ttfa_ms": 69.78954200167209,
+          "total_ms": 92.967625008896,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.07085947028117072,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 270889592,
+            "peak": 977185620
+          }
+        },
+        {
+          "seed": 4,
+          "ttfa_ms": 73.4320420306176,
+          "total_ms": 85.32774995546788,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.065036394783131,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 270725964,
+            "peak": 977054548
+          }
+        },
+        {
+          "seed": 5,
+          "ttfa_ms": 77.85487500950694,
+          "total_ms": 90.39187501184642,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.06889624619805368,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 270025092,
+            "peak": 977070932
+          }
+        },
+        {
+          "seed": 6,
+          "ttfa_ms": 86.24537498690188,
+          "total_ms": 103.96154201589525,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.07923898019504211,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 271367184,
+            "peak": 977054548
+          }
+        },
+        {
+          "seed": 7,
+          "ttfa_ms": 72.45379104278982,
+          "total_ms": 96.37150005437434,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.0734538872365658,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 270931708,
+            "peak": 977070932
+          }
+        },
+        {
+          "seed": 8,
+          "ttfa_ms": 66.51616701856256,
+          "total_ms": 84.55900009721518,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.0644504573911701,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 270484464,
+            "peak": 977070932
+          }
+        },
+        {
+          "seed": 9,
+          "ttfa_ms": 60.95516600180417,
+          "total_ms": 76.0189580032602,
+          "first_audio_s": 0.256,
+          "audio_s": 1.312,
+          "samples": 31488,
+          "chunks": 2,
+          "rtf": 0.05794127896589954,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 269913600,
+            "peak": 977054548
+          }
+        }
+      ]
+    },
+    "long sentence": {
+      "text": "İstanbul Boğazı'nın iki yakası, 1973 yılında açılan köprüyle birbirine bağlandı.",
+      "first_input_run": {
+        "seed": 0,
+        "ttfa_ms": 59.17704198509455,
+        "total_ms": 249.82849997468293,
+        "first_audio_s": 0.256,
+        "audio_s": 5.994666666666666,
+        "samples": 143872,
+        "chunks": 4,
+        "rtf": 0.04167512788723581,
+        "playback_deficit_ms": 0.0,
+        "memory_bytes": {
+          "active": 342960860,
+          "cache": 276933652,
+          "peak": 2069457768
+        }
+      },
+      "summary": {
+        "ttfa_ms_p50": 102.87077102111652,
+        "ttfa_ms_p95": 144.1655266273301,
+        "total_ms_p50": 273.79912498872727,
+        "total_ms_p95": 363.46941002993844,
+        "rtf_p50": 0.045673786419382884,
+        "rtf_p95": 0.06063213023186251,
+        "playback_deficit_ms_p50": 0.0,
+        "playback_deficit_ms_p95": 0.0,
+        "first_audio_s_mean": 0.25600000000000006,
+        "audio_s_mean": 5.994666666666666,
+        "chunks_mean": 4.0,
+        "peak_memory_bytes_max": 2066508628
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "ttfa_ms": 138.5748750763014,
+          "total_ms": 258.6428750073537,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.043145497387792546,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277799324,
+            "peak": 2042587988
+          }
+        },
+        {
+          "seed": 1,
+          "ttfa_ms": 89.650833979249,
+          "total_ms": 237.54775000270456,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.03962651523621629,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277676032,
+            "peak": 2044734284
+          }
+        },
+        {
+          "seed": 2,
+          "ttfa_ms": 104.4595839921385,
+          "total_ms": 263.61504197120667,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.04397492915444951,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 268435456,
+            "peak": 2066508628
+          }
+        },
+        {
+          "seed": 3,
+          "ttfa_ms": 101.28195805009454,
+          "total_ms": 257.38433306105435,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.04293555378020257,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277872640,
+            "peak": 2066508628
+          }
+        },
+        {
+          "seed": 4,
+          "ttfa_ms": 106.99458396993577,
+          "total_ms": 334.7203750163317,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.05583636149071369,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 276742184,
+            "peak": 2045733744
+          }
+        },
+        {
+          "seed": 5,
+          "ttfa_ms": 92.76304207742214,
+          "total_ms": 270.87887504603714,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.04518664508107826,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277430296,
+            "peak": 2066508628
+          }
+        },
+        {
+          "seed": 6,
+          "ttfa_ms": 81.1954999808222,
+          "total_ms": 369.1260409541428,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.06157574081752827,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277823488,
+            "peak": 2045356876
+          }
+        },
+        {
+          "seed": 7,
+          "ttfa_ms": 145.85270802490413,
+          "total_ms": 356.55575001146644,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.059478828404937685,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277583760,
+            "peak": 1996303216
+          }
+        },
+        {
+          "seed": 8,
+          "ttfa_ms": 90.78933298587799,
+          "total_ms": 276.7193749314174,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.046160927757687514,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 276905188,
+            "peak": 1927146312
+          }
+        },
+        {
+          "seed": 9,
+          "ttfa_ms": 142.1034160302952,
+          "total_ms": 307.02512501738966,
+          "first_audio_s": 0.256,
+          "audio_s": 5.994666666666666,
+          "samples": 143872,
+          "chunks": 4,
+          "rtf": 0.05121637984053431,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 268730424,
+            "peak": 2051746672
+          }
+        }
+      ]
+    },
+    "4-sentence paragraph": {
+      "text": "Toplantı yarın saat 14:30'da, 2. katta başlayacak. Lütfen raporlarınızı yanınızda getirin. Prof. Dr. Ayşe Yılmaz, 250 TL'lik bağışın tamamının öğrencilere ayrılacağını söyledi. Yapay zekâ modelleri her geçen gün daha hızlı ve daha verimli hâle geliyor.",
+      "first_input_run": {
+        "seed": 0,
+        "ttfa_ms": 102.48420794960111,
+        "total_ms": 988.9549999497831,
+        "first_audio_s": 0.256,
+        "audio_s": 17.836666666666666,
+        "samples": 428080,
+        "chunks": 17,
+        "rtf": 0.05544505699587646,
+        "playback_deficit_ms": 0.0,
+        "memory_bytes": {
+          "active": 342960860,
+          "cache": 277741568,
+          "peak": 2167991124
+        }
+      },
+      "summary": {
+        "ttfa_ms_p50": 119.3273959797807,
+        "ttfa_ms_p95": 129.257947858423,
+        "total_ms_p50": 948.9685209700838,
+        "total_ms_p95": 994.7826434101444,
+        "rtf_p50": 0.05320324356027381,
+        "rtf_p95": 0.05577177967165825,
+        "playback_deficit_ms_p50": 0.0,
+        "playback_deficit_ms_p95": 0.0,
+        "first_audio_s_mean": 0.25600000000000006,
+        "audio_s_mean": 17.836666666666666,
+        "chunks_mean": 17.0,
+        "peak_memory_bytes_max": 2168695636
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "ttfa_ms": 98.16579206380993,
+          "total_ms": 999.186999979429,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.05601870678262543,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277790724,
+            "peak": 2168679252
+          }
+        },
+        {
+          "seed": 1,
+          "ttfa_ms": 86.89962502103299,
+          "total_ms": 796.3379169814289,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.044646117565768764,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277479468,
+            "peak": 2168695636
+          }
+        },
+        {
+          "seed": 2,
+          "ttfa_ms": 132.61466706171632,
+          "total_ms": 920.3371671028435,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.051598047118455066,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 269844480,
+            "peak": 2045438796
+          }
+        },
+        {
+          "seed": 3,
+          "ttfa_ms": 121.82016693986952,
+          "total_ms": 943.3049999643117,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.052885722292897314,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277350592,
+            "peak": 2167991124
+          }
+        },
+        {
+          "seed": 4,
+          "ttfa_ms": 109.46579196024686,
+          "total_ms": 964.858082938008,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.054094080523528765,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277789988,
+            "peak": 2118118248
+          }
+        },
+        {
+          "seed": 5,
+          "ttfa_ms": 117.19041701871902,
+          "total_ms": 954.6320419758558,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.0535207648276503,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277594112,
+            "peak": 2167991124
+          }
+        },
+        {
+          "seed": 6,
+          "ttfa_ms": 123.51566599681973,
+          "total_ms": 940.2042910223827,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.05271188325672114,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277895204,
+            "peak": 2046438228
+          }
+        },
+        {
+          "seed": 7,
+          "ttfa_ms": 121.46437494084239,
+          "total_ms": 989.3995409365743,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.055469979869365034,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 271400228,
+            "peak": 2167991124
+          }
+        },
+        {
+          "seed": 8,
+          "ttfa_ms": 125.15529105439782,
+          "total_ms": 910.8952500391752,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.0510686927699033,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277446656,
+            "peak": 2149542740
+          }
+        },
+        {
+          "seed": 9,
+          "ttfa_ms": 111.26975005026907,
+          "total_ms": 966.2970000645146,
+          "first_audio_s": 0.256,
+          "audio_s": 17.836666666666666,
+          "samples": 428080,
+          "chunks": 17,
+          "rtf": 0.05417475238634917,
+          "playback_deficit_ms": 0.0,
+          "memory_bytes": {
+            "active": 342960860,
+            "cache": 277578204,
+            "peak": 2168679252
+          }
+        }
+      ]
+    }
+  },
+  "cold_input": "short sentence",
+  "cold": {
+    "seed": 0,
+    "ttfa_ms": 64.7451669210568,
+    "total_ms": 78.20404192898422,
+    "first_audio_s": 0.256,
+    "audio_s": 1.312,
+    "samples": 31488,
+    "chunks": 2,
+    "rtf": 0.05960673927514041,
+    "playback_deficit_ms": 0.0,
+    "memory_bytes": {
+      "active": 342960860,
+      "cache": 270657040,
+      "peak": 947776332
+    }
+  }
+}

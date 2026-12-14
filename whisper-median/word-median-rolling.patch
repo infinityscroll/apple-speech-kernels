@@ -1,0 +1,173 @@
+--- a/src/ops/median_filter_cpu.cc
++++ b/src/ops/median_filter_cpu.cc
+@@ -5,6 +5,120 @@
+ #include <algorithm>
+ #include "cpu/parallel.h"
+ #include "type_dispatch.h"
++
++#if defined(__aarch64__)
++#  include <arm_neon.h>
++#  include <cmath>
++#  include <cstdint>
++
++namespace {
++  namespace median7 {
++    using V = float32x4_t;
++    inline V lo(V a, V b) { return vminq_f32(a, b); }
++    inline V hi(V a, V b) { return vmaxq_f32(a, b); }
++    inline void order(V& a, V& b) {
++      const V t = lo(a, b);
++      b = hi(a, b);
++      a = t;
++    }
++    inline V clamp(V x, V lower, V upper) { return hi(lower, lo(x, upper)); }
++
++    // Independent seven-input median net, Bert Dobbelaere N7L13D6.
++    inline V single(const float* p) {
++      V a = vld1q_f32(p), b = vld1q_f32(p + 1), c = vld1q_f32(p + 2), d = vld1q_f32(p + 3);
++      V e = vld1q_f32(p + 4), f = vld1q_f32(p + 5), g = vld1q_f32(p + 6);
++      order(a, g);
++      order(b, c);
++      order(d, e);
++      order(a, c);
++      order(b, e);
++      order(d, f);
++      order(a, b);
++      order(c, f);
++      order(e, g);
++      order(b, d);
++      order(c, e);
++      order(d, e);
++      order(c, d);
++      return d;
++    }
++
++    // For each adjacent pair of windows, split the six common samples
++    // into three ordered pairs. Recover the third and fourth smallest
++    // values and clamp each unshared endpoint to that interval.
++    // Carry the next four pairs between iterations. AArch64 loads two
++    // deinterleaved vectors (eight floats) starting at j+6.
++    inline int64_t rolling(const float* p, float* out, int64_t n) {
++      int64_t j = 4;
++      auto raw = vld2q_f32(p + j - 2);
++      V a = lo(raw.val[0], raw.val[1]), b = hi(raw.val[0], raw.val[1]);
++      V rawleft = vld2q_f32(p + j - 3).val[0];
++      for (; j + 14 <= n; j += 8) {
++        const auto next = vld2q_f32(p + j + 6);
++        const V right = vextq_f32(raw.val[0], next.val[0], 3);
++        const V nx = lo(next.val[0], next.val[1]), ny = hi(next.val[0], next.val[1]);
++        V c = vextq_f32(a, nx, 1), d = vextq_f32(b, ny, 1);
++        V e = vextq_f32(a, nx, 2), f = vextq_f32(b, ny, 2);
++        order(a, c);
++        order(b, d);
++        const V middle_lo = hi(a, lo(c, e));
++        const V middle_hi = lo(d, hi(b, f));
++        // a <= c and b <= d, so the extremes need only two operations.
++        const V max_lo = hi(c, e);
++        const V min_hi = lo(b, f);
++        const V lower = hi(middle_lo, lo(max_lo, min_hi));
++        const V upper = lo(middle_hi, hi(max_lo, min_hi));
++        const float32x4x2_t answer = {{clamp(rawleft, lower, upper), clamp(right, lower, upper)}};
++        vst2q_f32(out + j, answer);
++        rawleft = vextq_f32(raw.val[1], next.val[1], 3);
++        a = nx;
++        b = ny;
++        raw = next;
++      }
++      return j;
++    }
++
++    // Check exceptional values before doing any stores. Preserve upstream
++    // nth_element's NaN and negative zero behavior by declining these rows.
++    inline bool regular(const float* p, int64_t n) {
++      uint32x4_t flag = vdupq_n_u32(0);
++      const auto maxfinite = vdupq_n_u32(0x7f7fffffu);
++      const auto negzero = vdupq_n_u32(0x80000000u);
++      int64_t j = 0;
++      for (; j + 4 <= n; j += 4) {
++        auto x = vreinterpretq_u32_f32(vld1q_f32(p + j));
++        flag = vorrq_u32(flag, vorrq_u32(vceqq_u32(x, negzero),
++                                         vcgtq_u32(vshlq_n_u32(x, 1), vshlq_n_u32(maxfinite, 1))));
++      }
++      if (vmaxvq_u32(flag))
++        return false;
++      for (; j < n; ++j)
++        if (!std::isfinite(p[j]) || (p[j] == 0 && std::signbit(p[j])))
++          return false;
++      return true;
++    }
++    inline bool row(const float* in, float* out, int64_t n) {
++      if (n < 25 || !regular(in, n))
++        return false;
++      // Use a local reflected halo for the first and last four outputs.
++      alignas(16) float left[14], right[14];
++      for (int t = 0; t < 14; ++t) {
++        int64_t s = t + n - 11;
++        left[t] = in[std::abs(t - 3)];
++        right[t] = in[s < n ? s : 2 * n - 2 - s];
++      }
++      vst1q_f32(out, single(left));
++      vst1q_f32(out + n - 4, single(right + 4));
++      int64_t j = rolling(in, out, n);
++      for (; j + 8 <= n; j += 4)
++        vst1q_f32(out + j, single(in + j - 3));
++      if (j < n - 4)
++        vst1q_f32(out + n - 8, single(in + n - 11));
++      return true;
++    }
++  } // namespace median7
++} // namespace
++#endif
+ 
+ namespace ctranslate2 {
+   namespace ops {
+@@ -40,6 +154,10 @@
+           const auto* in = src + offset;
+           auto* out = dst + offset;
+ 
++#if defined(__aarch64__)
++          if (_width == 7 && src != dst && median7::row(in, out, depth))
++            continue;
++#endif
+           for (dim_t j = 0; j < depth; ++j) {
+             for (dim_t k = -rank; k <= rank; ++k) {
+               dim_t read = std::abs(j + k);
+--- a/tests/ops_test.cc
++++ b/tests/ops_test.cc
+@@ -161,6 +161,36 @@
+   StorageView y(dtype, device);
+   ops::MedianFilter(5)(x.to(dtype), y);
+   expect_storage_eq(y.to_float32(), expected, error);
++}
++
++TEST(OpTest, MedianFilterWhisperCpu) {
++  // Every tail length, including reflected edges and ties, plus longer rows.
++  for (dim_t depth : {4, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 1499, 1500}) {
++    std::vector<float> data(3 * depth);
++    std::vector<float> expected(data.size());
++    for (dim_t i = 0; i < depth; ++i) {
++      data[i] = float((37 * i + 11 * i * i) % 71 - 35);
++      data[i + depth] = float((i / 3) % 4);
++      data[i + 2 * depth] = i % 2 == 0 ? -0.f : 0.f;
++    }
++    data[depth] = -std::numeric_limits<float>::infinity();
++    for (dim_t offset = 0; offset < 3 * depth; offset += depth) {
++      for (dim_t j = 0; j < depth; ++j) {
++        float window[7];
++        for (dim_t k = -3; k <= 3; ++k) {
++          const dim_t r = std::abs(j + k);
++          window[k + 3] = data[offset + (r < depth ? r : 2 * depth - r - 2)];
++        }
++        std::nth_element(window, window + 3, window + 7);
++        expected[offset + j] = window[3];
++      }
++    }
++    StorageView input({3, depth}, data);
++    StorageView output;
++    ops::MedianFilter(7)(input, output);
++    EXPECT_EQ(output.size(), input.size());
++    EXPECT_EQ(std::memcmp(expected.data(), output.data<float>(), data.size() * sizeof(float)), 0);
++  }
+ }
+ 
+ TEST_P(OpDeviceFPTest, MedianFilterShortAxis) {

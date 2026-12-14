@@ -1,0 +1,14 @@
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bigvgan-metal-activation"
+version = "0.1.0"
+description = "Experimental inference-only 2x Snake and SnakeBeta operations for mlx-bigvgan on Apple silicon"
+requires-python = ">=3.11"
+dependencies = ["mlx-bigvgan==0.1.1", "mlx==0.32.2"]
+classifiers = ["Operating System :: MacOS"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bigvgan_metal"]

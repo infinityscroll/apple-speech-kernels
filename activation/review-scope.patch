@@ -1,0 +1,67 @@
+diff --git a/docs/precision-operators.md b/docs/precision-operators.md
+index 603dcfd..93b8d1c 100644
+--- a/docs/precision-operators.md
++++ b/docs/precision-operators.md
+@@ -9,6 +9,13 @@ transformations **after** loading the original checkpoint:
+ - Zero-pad dense input/output channels to multiples of 16 and slice the result
+   back to the original output channels.
+ 
++The conversion targets the upsamplers in `model.ups` and the dense
++`nn.Conv1d` modules in `conv_pre`, `conv_post` and the residual blocks.
++Dense layers whose input and output widths are both multiples of 16 stay
++unchanged. The functional convolutions inside `Activation1d` also stay
++unchanged. Its anti-alias filters call `mx.conv_transpose1d` and
++`mx.conv1d` directly with one group per channel.
++
+ Both preserve the real-arithmetic operator on finite inputs. Floating-point
+ reduction order and backend kernel selection can change. The option leaves the
+ default path, global MLX precision policy, checkpoint files, anti-alias resamplers,
+diff --git a/test/precision_operators_test.py b/test/precision_operators_test.py
+index 30de564..6557bc9 100644
+--- a/test/precision_operators_test.py
++++ b/test/precision_operators_test.py
+@@ -69,6 +69,44 @@ class MLXTests(unittest.TestCase):
+                         mx.allclose(actual, expected, rtol=1e-5, atol=1e-6).item()
+                     )
+ 
++    def test_scope_preserves_resamplers_and_aligned_dense_modules(self):
++        import mlx.core as mx
++        import mlx.nn as nn
++        from mlx_bigvgan import Activation1d, BigVGAN
++        from mlx_bigvgan.precision import (
++            PhaseConvTranspose1d, PreciseConv1d, apply_precise_operators,
++        )
++
++        for block in ("1", "2"):
++            with self.subTest(resblock=block), mx.stream(mx.cpu):
++                config = SimpleNamespace(
++                    num_mels=16, upsample_initial_channel=32, upsample_rates=[2],
++                    upsample_kernel_sizes=[4], resblock=block,
++                    resblock_kernel_sizes=[3], resblock_dilation_sizes=[[1, 3]],
++                    activation="snakebeta", snake_logscale=True,
++                )
++                model = BigVGAN(config)
++                model.eval()
++                pre = model.conv_pre
++                residual = model.resblocks[0].layers[0].layers[1]
++                before = {n: m for n, m in model.named_modules()
++                          if isinstance(m, Activation1d)}
++                self.assertIn("activation_post", before)
++                self.assertGreater(len(before), 1)
++                filters = {n: (m.upsample.filter, m.downsample.lowpass.filter)
++                           for n, m in before.items()}
++                apply_precise_operators(model)
++                self.assertIsInstance(model.ups[0], PhaseConvTranspose1d)
++                self.assertIsInstance(model.conv_post, PreciseConv1d)
++                self.assertIsInstance(pre, nn.Conv1d)
++                self.assertIs(model.conv_pre, pre)
++                self.assertIs(model.resblocks[0].layers[0].layers[1], residual)
++                after = dict(model.named_modules())
++                for name, unit in before.items():
++                    self.assertIs(after[name], unit)
++                    self.assertIs(unit.upsample.filter, filters[name][0])
++                    self.assertIs(unit.downsample.lowpass.filter, filters[name][1])
++
+     def test_actual_polyphase_operator_against_independent_scatter(self):
+         import mlx.core as mx
+         import mlx.nn as nn

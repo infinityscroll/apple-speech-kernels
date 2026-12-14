@@ -1,0 +1,33 @@
+Note: Google Test filter = *MedianFilter*
+[==========] Running 9 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from OpTest
+[ RUN      ] OpTest.MedianFilterWhisperCpu
+[       OK ] OpTest.MedianFilterWhisperCpu (0 ms)
+[----------] 1 test from OpTest (0 ms total)
+
+[----------] 2 tests from CPU/OpDeviceFPTest
+[ RUN      ] CPU/OpDeviceFPTest.MedianFilter/float32
+[       OK ] CPU/OpDeviceFPTest.MedianFilter/float32 (0 ms)
+[ RUN      ] CPU/OpDeviceFPTest.MedianFilterShortAxis/float32
+[       OK ] CPU/OpDeviceFPTest.MedianFilterShortAxis/float32 (0 ms)
+[----------] 2 tests from CPU/OpDeviceFPTest (0 ms total)
+
+[----------] 6 tests from MPS/OpDeviceFPTest
+[ RUN      ] MPS/OpDeviceFPTest.MedianFilter/float32
+[       OK ] MPS/OpDeviceFPTest.MedianFilter/float32 (453 ms)
+[ RUN      ] MPS/OpDeviceFPTest.MedianFilter/float16
+[       OK ] MPS/OpDeviceFPTest.MedianFilter/float16 (0 ms)
+[ RUN      ] MPS/OpDeviceFPTest.MedianFilter/bfloat16
+[       OK ] MPS/OpDeviceFPTest.MedianFilter/bfloat16 (0 ms)
+[ RUN      ] MPS/OpDeviceFPTest.MedianFilterShortAxis/float32
+[       OK ] MPS/OpDeviceFPTest.MedianFilterShortAxis/float32 (0 ms)
+[ RUN      ] MPS/OpDeviceFPTest.MedianFilterShortAxis/float16
+[       OK ] MPS/OpDeviceFPTest.MedianFilterShortAxis/float16 (0 ms)
+[ RUN      ] MPS/OpDeviceFPTest.MedianFilterShortAxis/bfloat16
+[       OK ] MPS/OpDeviceFPTest.MedianFilterShortAxis/bfloat16 (0 ms)
+[----------] 6 tests from MPS/OpDeviceFPTest (455 ms total)
+
+[----------] Global test environment tear-down
+[==========] 9 tests from 3 test suites ran. (456 ms total)
+[  PASSED  ] 9 tests.
